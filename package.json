@@ -1,0 +1,25 @@
+{
+  "name": "fullspin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "schedule": "node scripts/schedule.mjs",
+    "check": "node scripts/check-groups.mjs && node scripts/check-crosswords.mjs && node scripts/schedule.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/jersey-20": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

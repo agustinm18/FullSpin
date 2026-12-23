@@ -1,0 +1,56 @@
+// Held back: the judge thought any dull card scoring very rare made this one luck.
+export const HELD = [
+  {
+    // All 52 cards and the joker. A rank on its own, such as “ace,” counts as a famous one.
+    text: "Pick a card, any card. Name one from a standard deck.",
+    tiers: [
+      ["ace of spades", "queen of hearts", "king of hearts", "ace of hearts", "king of spades", "joker"],
+      [
+        "ace of diamonds", "ace of clubs", "king of diamonds", "king of clubs", "queen of spades", "queen of diamonds",
+        "queen of clubs", "jack of hearts", "jack of spades", "jack of diamonds", "jack of clubs", "ten of hearts",
+        "ten of spades", "seven of hearts", "two of hearts", "two of spades", "seven of spades",
+      ],
+      [
+        "ten of diamonds", "ten of clubs", "nine of spades", "nine of hearts", "nine of clubs", "eight of spades",
+        "eight of hearts", "eight of diamonds", "eight of clubs", "seven of diamonds", "seven of clubs", "six of spades",
+        "six of hearts", "six of diamonds", "six of clubs", "five of spades", "five of hearts", "five of diamonds",
+        "five of clubs", "four of spades", "four of hearts", "four of diamonds", "four of clubs", "three of spades",
+        "three of hearts", "three of diamonds", "three of clubs", "two of diamonds", "two of clubs",
+      ],
+      ["nine of diamonds"], // known for 300 years as the Curse of Scotland
+    ],
+    aliases: {
+      "2": "two of hearts", "3": "three of hearts", "4": "four of hearts", "5": "five of hearts", "6": "six of hearts", "7": "seven of hearts", "8": "eight of spades", "9": "nine of hearts",
+      "10": "ten of hearts", "ace of spade": "ace of spades", "ace of heart": "ace of hearts", "ace of diamond": "ace of diamonds", "ace of club": "ace of clubs", "king of spade": "king of spades",
+      "king of heart": "king of hearts", "king of diamond": "king of diamonds", "king of club": "king of clubs", "queen of spade": "queen of spades", "queen of heart": "queen of hearts",
+      "queen of diamond": "queen of diamonds", "queen of club": "queen of clubs", "jack of spade": "jack of spades", "jack of heart": "jack of hearts", "jack of diamond": "jack of diamonds",
+      "jack of club": "jack of clubs", "ten of spade": "ten of spades", "10 of spades": "ten of spades", "10 of spade": "ten of spades", "ten of heart": "ten of hearts",
+      "10 of hearts": "ten of hearts", "10 of heart": "ten of hearts", "ten of diamond": "ten of diamonds", "10 of diamonds": "ten of diamonds", "10 of diamond": "ten of diamonds",
+      "ten of club": "ten of clubs", "10 of clubs": "ten of clubs", "10 of club": "ten of clubs", "nine of spade": "nine of spades", "9 of spades": "nine of spades", "9 of spade": "nine of spades",
+      "nine of heart": "nine of hearts", "9 of hearts": "nine of hearts", "9 of heart": "nine of hearts", "nine of diamond": "nine of diamonds", "9 of diamonds": "nine of diamonds",
+      "9 of diamond": "nine of diamonds", "nine of club": "nine of clubs", "9 of clubs": "nine of clubs", "9 of club": "nine of clubs", "eight of spade": "eight of spades",
+      "8 of spades": "eight of spades", "8 of spade": "eight of spades", "eight of heart": "eight of hearts", "8 of hearts": "eight of hearts", "8 of heart": "eight of hearts",
+      "eight of diamond": "eight of diamonds", "8 of diamonds": "eight of diamonds", "8 of diamond": "eight of diamonds", "eight of club": "eight of clubs", "8 of clubs": "eight of clubs",
+      "8 of club": "eight of clubs", "seven of spade": "seven of spades", "7 of spades": "seven of spades", "7 of spade": "seven of spades", "seven of heart": "seven of hearts",
+      "7 of hearts": "seven of hearts", "7 of heart": "seven of hearts", "seven of diamond": "seven of diamonds", "7 of diamonds": "seven of diamonds", "7 of diamond": "seven of diamonds",
+      "seven of club": "seven of clubs", "7 of clubs": "seven of clubs", "7 of club": "seven of clubs", "six of spade": "six of spades", "6 of spades": "six of spades", "6 of spade": "six of spades",
+      "six of heart": "six of hearts", "6 of hearts": "six of hearts", "6 of heart": "six of hearts", "six of diamond": "six of diamonds", "6 of diamonds": "six of diamonds",
+      "6 of diamond": "six of diamonds", "six of club": "six of clubs", "6 of clubs": "six of clubs", "6 of club": "six of clubs", "five of spade": "five of spades", "5 of spades": "five of spades",
+      "5 of spade": "five of spades", "five of heart": "five of hearts", "5 of hearts": "five of hearts", "5 of heart": "five of hearts", "five of diamond": "five of diamonds",
+      "5 of diamonds": "five of diamonds", "5 of diamond": "five of diamonds", "five of club": "five of clubs", "5 of clubs": "five of clubs", "5 of club": "five of clubs",
+      "four of spade": "four of spades", "4 of spades": "four of spades", "4 of spade": "four of spades", "four of heart": "four of hearts", "4 of hearts": "four of hearts",
+      "4 of heart": "four of hearts", "four of diamond": "four of diamonds", "4 of diamonds": "four of diamonds", "4 of diamond": "four of diamonds", "four of club": "four of clubs",
+      "4 of clubs": "four of clubs", "4 of club": "four of clubs", "three of spade": "three of spades", "3 of spades": "three of spades", "3 of spade": "three of spades",
+      "three of heart": "three of hearts", "3 of hearts": "three of hearts", "3 of heart": "three of hearts", "three of diamond": "three of diamonds", "3 of diamonds": "three of diamonds",
+      "3 of diamond": "three of diamonds", "three of club": "three of clubs", "3 of clubs": "three of clubs", "3 of club": "three of clubs", "two of spade": "two of spades",
+      "2 of spades": "two of spades", "2 of spade": "two of spades", "deuce of spades": "two of spades", "two of heart": "two of hearts", "2 of hearts": "two of hearts", "2 of heart": "two of hearts",
+      "deuce of hearts": "two of hearts", "two of diamond": "two of diamonds", "2 of diamonds": "two of diamonds", "2 of diamond": "two of diamonds", "deuce of diamonds": "two of diamonds",
+      "two of club": "two of clubs", "2 of clubs": "two of clubs", "2 of club": "two of clubs", "deuce of clubs": "two of clubs", jokers: "joker", "red joker": "joker", "black joker": "joker",
+      "big joker": "joker", "little joker": "joker", ace: "ace of spades", "death card": "ace of spades", "ace spades": "ace of spades", "spade ace": "ace of spades", aces: "ace of spades",
+      king: "king of hearts", "suicide king": "king of hearts", kings: "king of hearts", queen: "queen of hearts", queens: "queen of hearts", jack: "jack of hearts", jacks: "jack of hearts",
+      "black lady": "queen of spades", "black maria": "queen of spades", "one eyed jack": "jack of spades", ten: "ten of hearts", nine: "nine of hearts", eight: "eight of spades",
+      seven: "seven of hearts", six: "six of hearts", five: "five of hearts", four: "four of hearts", three: "three of hearts", two: "two of hearts", deuce: "two of hearts",
+      "curse of scotland": "nine of diamonds",
+    },
+  },
+];

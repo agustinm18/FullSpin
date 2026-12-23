@@ -1,0 +1,132 @@
+/* The matching round: twelve words, four groups of three */
+.groups {
+  --row: 58px;
+  --gap: 0.5rem;
+}
+.groups-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.groups .prompt {
+  text-wrap: balance;
+}
+
+/* Three lights: how many words are picked */
+.pips {
+  flex: none;
+  display: flex;
+  gap: 5px;
+}
+.pips i {
+  width: 10px;
+  height: 10px;
+  background: #33456f;
+}
+.pips .on {
+  background: var(--go);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+.tile {
+  --s: 3px;
+  min-height: var(--row);
+  padding: 0.2rem;
+  font-size: clamp(1rem, 5vw, 1.4rem);
+  line-height: 1.05;
+  color: var(--ink);
+  background: var(--sky) var(--shift) 0 / 576px 100%, linear-gradient(#2a3b6e, #1b2850);
+  image-rendering: pixelated;
+  text-shadow: 0 0 6px #111c3c, 0 0 3px #111c3c;
+  touch-action: manipulation; /* fast taps never zoom */
+}
+/* Touch screens keep :hover on the last tile tapped, so only a real pointer gets it */
+.tile:hover {
+  background: var(--sky) var(--shift) 0 / 576px 100%, linear-gradient(#2a3b6e, #1b2850);
+}
+@media (hover: hover) {
+  .tile:hover {
+    background: var(--sky) var(--shift) 0 / 576px 100%, linear-gradient(#3b5194, #263a70);
+  }
+}
+.tile.picked {
+  background: linear-gradient(#ffffff, #cfe0ff);
+  color: #101b36;
+  text-shadow: none;
+}
+.tile.picked:focus-visible {
+  outline-color: #101b36;
+}
+.tile.missed {
+  background: #8c2f45;
+  animation: miss 0.36s linear;
+}
+@keyframes miss {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+.found {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--gap);
+}
+.found + .tiles {
+  margin-top: var(--gap);
+}
+.found li {
+  --s: 3px;
+  min-height: var(--row);
+  padding: 0.3rem 0.8rem;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  line-height: 1.2;
+  color: #14122b;
+  background: var(--c);
+  clip-path: var(--notch);
+  animation: found 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.found b {
+  font: 600 1.35rem/1.1 var(--pixel);
+}
+.found span {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.found-0 {
+  --c: #ffd267;
+}
+.found-1 {
+  --c: #74e0cf;
+}
+.found-2 {
+  --c: #c7acff;
+}
+.found-3 {
+  --c: #ff9fc0;
+}
+@keyframes found {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* The round is over, so Skip must not be pressed by mistake */
+.panel:has(.groups.done) footer button {
+  visibility: hidden;
+}
