@@ -8,12 +8,12 @@ import {
   LAND_AT,
   LAUNCH_MS,
   PULL_BACK_MS,
-  TRAVEL_MS,
   clamp01,
   easeInOut,
   lapProgress,
   launchShare,
   prefersStill,
+  travelMs,
   upgradeAt,
 } from "./timing.js";
 
@@ -96,6 +96,7 @@ export function createScene(skyCanvas, actorCanvas) {
   let turnFrom = 0;
   let turnTo = 0;
   let launchTurn = 0;
+  let leg = 0; // degrees the latest round earned
   let air = 0;
   let sun = INTRO_SUN;
   let sunFrom = sun;
@@ -152,13 +153,14 @@ export function createScene(skyCanvas, actorCanvas) {
     return { x: width / 2, top, r: Math.max(width * 0.82, height * 0.78) };
   }
 
-  function setPhase(next, { round = 0, travelled = 0, segments = [], jetpack = 0, upgrade: latest } = {}) {
+  function setPhase(next, { round = 0, travelled = 0, segments = [], jetpack = 0, upgrade: latest, leg: earned } = {}) {
     if (next === phase) return;
     phase = next;
     phaseAt = performance.now();
     from = cam;
     runnerFrom = runner;
     if (latest) upgrade = latest;
+    if (earned) leg = earned.degrees;
     level = jetpack;
     burst = -1;
     turnFrom = turn;
@@ -238,12 +240,12 @@ export function createScene(skyCanvas, actorCanvas) {
     const before = turn;
     const sunK = {
       drop: ms / (DROP_MS * LAND_AT),
-      travel: ms / TRAVEL_MS,
+      travel: ms / travelMs(leg),
       launch: (ms - COUNT_MS) / (LAUNCH_MS - COUNT_MS),
     }[phase];
     sun = mix(sunFrom, sunTo, easeInOut(clamp01(sunK ?? 1)));
     if (phase === "intro") turn += dt * 0.022;
-    if (phase === "travel") turn = mix(turnFrom, turnTo, easeInOut(clamp01(ms / TRAVEL_MS)));
+    if (phase === "travel") turn = mix(turnFrom, turnTo, easeInOut(clamp01(ms / travelMs(leg))));
     if (phase === "play" && turnTo) turn = turnTo;
     if (phase === "launch") {
       const k = clamp01((ms - COUNT_MS) / (LAUNCH_MS - COUNT_MS));
@@ -497,9 +499,10 @@ export function createScene(skyCanvas, actorCanvas) {
       wind = 1;
       pose = `run${Math.floor(time * 13) % 4}`;
       if (level) {
-        // With a jetpack, fly there. Better packs fly higher.
-        const k = clamp01(ms / TRAVEL_MS);
-        const lift = Math.sin(Math.PI * easeInOut(k) ** 0.9) * (12 + powerOf(level) * 8);
+        // With a jetpack, fly there. Better packs and better rounds fly higher.
+        const k = clamp01(ms / travelMs(leg));
+        const reach = 0.35 + 0.65 * clamp01(leg / 60);
+        const lift = Math.sin(Math.PI * easeInOut(k) ** 0.9) * (12 + powerOf(level) * 8) * reach;
         if (lift > 2) {
           pose = "fly";
           throttle = k < 0.55 ? 1.25 : 0.7;

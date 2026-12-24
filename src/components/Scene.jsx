@@ -19,7 +19,7 @@ export default function Scene({ game }) {
     const segments = [];
     if (game.phase === "launch") {
       const scores = finalScores(game);
-      for (const key of ["speed", "rarity", "dots"]) {
+      for (const key of ["time", "rarity"]) {
         segments.push([toDegrees(scores[key]), SCORE_COLORS[key]]);
       }
     }
@@ -28,6 +28,7 @@ export default function Scene({ game }) {
       travelled: game.travelled,
       jetpack: game.jetpack,
       upgrade: game.upgrade,
+      leg: game.leg,
       segments,
     });
   }, [game]);

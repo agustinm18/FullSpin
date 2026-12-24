@@ -117,6 +117,10 @@ button.quiet {
 button.quiet:hover {
   background: #2a3d6d;
 }
+/* As wide as "Enter", so the box stays put when it says "Yes" */
+form button {
+  min-width: 5.1rem;
+}
 /* A shaded bottom edge, pressed flat while held */
 .start,
 form button,
@@ -457,6 +461,13 @@ details p {
 .between .next {
   color: #ffd9b8;
 }
+.distance b {
+  display: block;
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1;
+  color: #ffc65c;
+}
 
 form {
   display: grid;
@@ -485,6 +496,19 @@ input[type="number"] {
 }
 input::-webkit-inner-spin-button {
   appearance: none;
+}
+/* Question: sits on top of the box when a mistyping has been corrected in it */
+.meant {
+  min-height: 1.3rem;
+  margin: -0.5rem 0 0.35rem;
+  color: #ffd9b8;
+  font-family: var(--pixel);
+  font-size: 1.2rem;
+  line-height: 1.3rem;
+}
+/* A long answer goes on a line of its own */
+.meant span:not(.visually-hidden) {
+  display: inline-block;
 }
 /* Question: what each kind of answer is worth */
 .worth {
@@ -716,7 +740,7 @@ input::-webkit-inner-spin-button {
 }
 .log li {
   display: grid;
-  grid-template-columns: 22px auto 1fr;
+  grid-template-columns: 22px auto 1fr 2.6rem;
   align-items: center;
   gap: 0.8rem;
   padding: 0.5rem 0;
@@ -733,6 +757,10 @@ input::-webkit-inner-spin-button {
 .outcome {
   text-align: right;
   color: var(--soft);
+}
+.log b {
+  text-align: right;
+  font-weight: 400;
 }
 
 .tabs {

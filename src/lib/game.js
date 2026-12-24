@@ -1,21 +1,18 @@
 import {
-  MAX_SPEED,
   HINT_PENALTY,
-  POINTS_PER_SECOND,
-  SKIP_PENALTIES,
   TIER_NAMES,
   TIER_POINTS,
   TIER_STAGES,
-  dotsScore,
-  speedScore,
+  dotsPenalty,
+  timePoints,
   toDegrees,
 } from "./scoring.js";
 
 export const ROUND_NAMES = ["Groups", "Question 1", "Dots", "Question 2", "Crossword", "Last question"];
 export const ROUND_COUNT = ROUND_NAMES.length;
 
-// Even a slow round moves the runner on a little, so the planet always turns.
-const MIN_LEG = 16; // degrees
+// A skipped round earns nothing, but the runner still takes a few steps to the next one.
+const MIN_LEG = 2; // degrees
 
 // intro   -> drop     the runner falls to the planet
 // drop    -> play     a round is on and the clock is running
@@ -30,12 +27,13 @@ export const initialGame = {
   run: 0, // goes up on every restart, so rounds always remount fresh
   round: 0,
   clock: 0, // seconds banked so far, penalties included
+  roundStart: 0, // what the clock said when this round began
   resumedAt: 0, // performance.now() when the clock last started running
   travelled: 0, // degrees turned so far, for the scene only
-  rarity: 0,
+  leg: { points: 0, degrees: 0 }, // what the latest round earned, and how far that goes
+  earned: [], // one { time, rarity } per finished round, in points
   jetpack: 0, // stage, from 0 (none) to MAX_JETPACK. Every answer adds to it.
   upgrade: { from: 0, to: 0, tier: 0 }, // jetpack stages for the latest answer
-  dots: 0,
   answers: [], // answers[questionIndex] = { value, tier }
   log: [], // one line per finished round
   message: "",
@@ -46,23 +44,32 @@ export const elapsed = (game, now) =>
 
 const afterRound = (round) => (round < ROUND_COUNT ? "travel" : "launch");
 
-// Banks the time, then heads for the next round or the finish.
-function advance(game, now, message, line, { penalty = 0, phase } = {}) {
-  const round = game.round + 1;
-  const clock = elapsed(game, now) + penalty;
+// Points earned so far
+export const pointsSoFar = (game) => game.earned.reduce((sum, e) => sum + e.time + e.rarity, 0);
 
-  // A round's share of the speed score, less the time used, plus points earned.
-  const speedSoFar = Math.max(0, (MAX_SPEED * round) / ROUND_COUNT - clock * POINTS_PER_SECOND);
-  const reached = toDegrees(speedSoFar + game.rarity + game.dots);
+// Seconds spent on the round being played, penalties included
+export const roundSeconds = (game, now) => elapsed(game, now) - game.roundStart;
+
+// Banks the time and points, then heads for the next round or the finish. The planet turns
+// by exactly what the round earned.
+function advance(game, now, message, line, { penalty = 0, rarity = 0, skipped = false, phase } = {}) {
+  const clock = elapsed(game, now) + penalty;
+  const time = skipped ? 0 : timePoints(game.round, clock - game.roundStart);
+  const points = time + rarity;
+  const degrees = toDegrees(points);
+  const round = game.round + 1;
 
   return {
     ...game,
     phase: phase ?? afterRound(round),
     round,
     clock,
+    roundStart: clock,
     message,
     log: [...game.log, line],
-    travelled: Math.max(game.travelled + MIN_LEG, reached),
+    earned: [...game.earned, { time, rarity }],
+    leg: { points, degrees },
+    travelled: game.travelled + Math.max(MIN_LEG, degrees),
   };
 }
 
@@ -72,7 +79,7 @@ export function gameReducer(game, action) {
   // The animation for `action.from` has finished: move on.
   if (action.type === "settled") {
     if (game.phase !== action.from) return game;
-    if (game.phase === "upgrade") return { ...game, phase: afterRound(game.round), message: "" };
+    if (game.phase === "upgrade") return { ...game, phase: afterRound(game.round) };
     if (game.phase === "launch") return { ...game, phase: "done" };
     return { ...game, phase: "play", resumedAt: action.now, message: "" };
   }
@@ -110,23 +117,24 @@ export function gameReducer(game, action) {
           answers,
           upgrade,
           jetpack: upgrade.to,
-          rarity: game.rarity + TIER_POINTS[tier],
         },
         action.now,
-        `Accepted: ${TIER_NAMES[tier]}, ${TIER_POINTS[tier]} points.`,
+        "",
         `Question ${question + 1}: ${TIER_NAMES[tier]}`,
-        { phase: "upgrade" }
+        { rarity: TIER_POINTS[tier], phase: "upgrade" }
       );
     }
 
     case "dotsGuessed": {
       const { guess, actual } = action;
-      const dots = dotsScore(guess, actual);
+      const off = Math.abs(guess - actual);
+      const penalty = dotsPenalty(guess, actual);
       return advance(
-        { ...game, dots },
+        game,
         action.now,
-        `There were ${actual} dots. ${dots} points.`,
-        `Dots: guessed ${guess}, actual ${actual}`
+        off ? `There were ${actual} dots. +${penalty} second${penalty === 1 ? "" : "s"}` : `Exactly ${actual} dots!`,
+        `Dots: ${guess}, actual ${actual}`,
+        { penalty }
       );
     }
 
@@ -141,9 +149,9 @@ export function gameReducer(game, action) {
       return advance(
         game,
         action.now,
-        `Skipped. +${SKIP_PENALTIES[game.round]} seconds`,
+        "Skipped.",
         `Round ${game.round + 1}: skipped`,
-        { penalty: SKIP_PENALTIES[game.round] }
+        { skipped: true }
       );
 
     default:
@@ -152,11 +160,7 @@ export function gameReducer(game, action) {
 }
 
 export function finalScores(game) {
-  const speed = speedScore(game.clock);
-  return {
-    speed,
-    rarity: game.rarity,
-    dots: game.dots,
-    total: speed + game.rarity + game.dots,
-  };
+  const time = game.earned.reduce((sum, e) => sum + e.time, 0);
+  const rarity = game.earned.reduce((sum, e) => sum + e.rarity, 0);
+  return { time, rarity, total: time + rarity };
 }

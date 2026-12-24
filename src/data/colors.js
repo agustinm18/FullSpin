@@ -1,5 +1,5 @@
 // Used by the score cards and by the ring round the planet.
-export const SCORE_COLORS = { speed: "#ffc65c", rarity: "#d58bff", dots: "#5cc8ff" };
+export const SCORE_COLORS = { time: "#ffc65c", rarity: "#d58bff" };
 
 // One per rarity tier: common, rare, very rare, universal.
 export const TIER_COLORS = ["#cfdaf2", "#4be8c0", "#cf8bff", "#ffd75e"];

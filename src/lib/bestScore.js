@@ -1,6 +1,6 @@
 // One best score per day. The number is the maximum score, so bests from an
 // older scale are never compared.
-const keyFor = (day) => `fullspinBest3100:${day}`;
+const keyFor = (day) => `fullspinBest1000:${day}`;
 
 export function loadBest(day) {
   try {

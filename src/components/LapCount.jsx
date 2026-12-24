@@ -8,6 +8,7 @@ export default function LapCount({ degrees, jetpack, onLanded }) {
   useEffect(() => {
     const began = performance.now();
     let frame = requestAnimationFrame(function step(now) {
+      if (!ref.current) return; // already gone from the page
       const k = lapProgress(Math.max(0, now - began), jetpack);
       ref.current.textContent = `${Math.floor(degrees * k)}°`;
       if (k < 1) frame = requestAnimationFrame(step);

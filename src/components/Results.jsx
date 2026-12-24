@@ -12,17 +12,15 @@ import {
   TIER_NAMES,
   TIER_POINTS,
   TOP_TIER,
-  MAX_DOTS,
   MAX_RARITY,
-  MAX_SPEED,
-  POINTS_PER_SECOND,
+  MAX_TIME,
   MAX_TOTAL,
   formatTime,
   toDegrees,
 } from "../lib/scoring.js";
 
-// "Dots: guessed 50, actual 55" is shown as a name and an outcome.
-function RoundLine({ round, line }) {
+// "Dots: 50, actual 55" is shown as a name and an outcome.
+function RoundLine({ round, line, earned }) {
   const outcome = line.slice(line.indexOf(": ") + 2);
   const tier = TIER_NAMES.indexOf(outcome);
   return (
@@ -32,19 +30,18 @@ function RoundLine({ round, line }) {
       <span className="outcome" style={tier < 0 ? undefined : { color: TIER_COLORS[tier] }}>
         {outcome.charAt(0).toUpperCase() + outcome.slice(1)}
       </span>
+      <b>+{earned.time + earned.rarity}</b>
     </li>
   );
 }
 
 export default function Results({ game, today, onAgain }) {
   const { puzzle } = game;
-  const { speed, rarity, dots, total } = finalScores(game);
+  const { time: timeScore, rarity, total } = finalScores(game);
   const time = formatTime(game.clock);
-  const seconds = (Math.floor(game.clock * 10) / 10).toFixed(1); // rounds down, like the clock
   const degrees = Math.floor(toDegrees(total));
-  // Whole degrees for each card, rounded so the three add up to the total
-  const speedTo = Math.floor(toDegrees(speed));
-  const rarityTo = Math.floor(toDegrees(speed + rarity));
+  // Whole degrees for each card, rounded so the two add up to the total
+  const timeTo = Math.floor(toDegrees(timeScore));
   const ride = game.jetpack
     ? `around the world with a stage ${game.jetpack} jetpack`
     : "around the world on foot";
@@ -62,7 +59,7 @@ export default function Results({ game, today, onAgain }) {
     const summary =
       `Fullspin #${puzzle.number}: ${total} / ${MAX_TOTAL} in ${time}\n` +
       `${degrees}° ${ride} (${percent}% of a full spin)\n` +
-      `Speed ${speed}, rarity ${rarity}, dots ${dots}`;
+      `Time ${timeScore}, rarity ${rarity}`;
     try {
       await navigator.clipboard.writeText(summary);
       setCopyNote("Copied.");
@@ -119,15 +116,11 @@ export default function Results({ game, today, onAgain }) {
 
         <section>
           <h3>Where the distance came from</h3>
-          <ScoreCard name="Speed" value={speed} max={MAX_SPEED} degrees={speedTo} color={SCORE_COLORS.speed}>
-            Starts at {MAX_SPEED} and loses {POINTS_PER_SECOND} a second. Your time was {seconds} s,
-            penalties included.
+          <ScoreCard name="Time" value={timeScore} max={MAX_TIME} degrees={timeTo} color={SCORE_COLORS.time}>
+            Every round has a target time. Points drain away once you pass it.
           </ScoreCard>
-          <ScoreCard name="Rarity" value={rarity} max={MAX_RARITY} degrees={rarityTo - speedTo} color={SCORE_COLORS.rarity}>
+          <ScoreCard name="Rarity" value={rarity} max={MAX_RARITY} degrees={degrees - timeTo} color={SCORE_COLORS.rarity}>
             Up to {TIER_POINTS[TOP_TIER]} for each question.
-          </ScoreCard>
-          <ScoreCard name="Dots" value={dots} max={MAX_DOTS} degrees={degrees - rarityTo} color={SCORE_COLORS.dots}>
-            Closer guesses score more.
           </ScoreCard>
         </section>
 
@@ -135,7 +128,7 @@ export default function Results({ game, today, onAgain }) {
           <h3>Your rounds</h3>
           <ol className="log">
             {game.log.map((line, i) => (
-              <RoundLine key={i} round={i} line={line} />
+              <RoundLine key={i} round={i} line={line} earned={game.earned[i]} />
             ))}
           </ol>
         </section>

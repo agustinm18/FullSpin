@@ -5,7 +5,8 @@ export const prefersStill = () => matchMedia("(prefers-reduced-motion: reduce)")
 
 export const DROP_MS = 2100; // leaving the ship to standing up
 export const LAND_AT = 0.8; // touchdown, as a share of DROP_MS
-export const TRAVEL_MS = 1700; // planet turning between rounds
+// Planet turning between rounds. A better round goes further, so it takes a little longer.
+export const travelMs = (degrees) => 1400 + degrees * 18;
 export const PULL_BACK_MS = 1500; // camera pulling back to show the globe
 export const LAP_MS = 5600; // the results lap
 
@@ -67,11 +68,11 @@ export function upgradeAt(upgrade, ms) {
 }
 
 // How long each in-between phase lasts. Reduced motion keeps only time to read.
-export function phaseMs(phase, upgrade) {
+export function phaseMs(phase, { upgrade, leg }) {
   const still = prefersStill();
   if (phase === "upgrade") return still ? 2200 : upgradeMs(upgrade);
   if (still) return 0;
-  return { drop: DROP_MS, travel: TRAVEL_MS, launch: LAUNCH_MS }[phase];
+  return { drop: DROP_MS, travel: travelMs(leg.degrees), launch: LAUNCH_MS }[phase];
 }
 
 // The lap starts with the rocket jump, which covers this share of the distance up close.

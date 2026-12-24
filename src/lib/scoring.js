@@ -1,9 +1,23 @@
 export const QUESTIONS_PER_DAY = 3;
-export const MAX_SPEED = 2000;
-export const MAX_DOTS = 200;
 
-// One per rarity tier
-export const TIER_POINTS = [60, 130, 200, 300];
+// The score is out of 1000: 550 for time and 450 for rarity. To rebalance it, change
+// TIME_ROUNDS and TIER_POINTS, and keep the total at 1000.
+
+// Time points, one entry per round, in round order.
+// max: points for finishing with no time wasted.
+// target: seconds you can take before any time counts as wasted.
+// half: every time this many seconds are wasted, half of the points are lost.
+export const TIME_ROUNDS = [
+  { max: 150, target: 15, half: 60 }, // Groups
+  { max: 40, target: 5, half: 20 }, // Question 1
+  { max: 60, target: 6, half: 20 }, // Dots
+  { max: 40, target: 5, half: 20 }, // Question 2
+  { max: 220, target: 40, half: 100 }, // Crossword
+  { max: 40, target: 5, half: 20 }, // Last question
+];
+
+// Rarity points, one per tier
+export const TIER_POINTS = [30, 65, 100, 150];
 export const TIER_NAMES = ["common", "rare", "very rare", "universal"];
 // Jetpack stages added by one answer of each tier. If the maximum goes above 18,
 // add more stages to STAGES in scene/astronaut.js.
@@ -12,20 +26,21 @@ export const MAX_JETPACK = TIER_STAGES[TIER_STAGES.length - 1] * QUESTIONS_PER_D
 
 export const TOP_TIER = TIER_POINTS.length - 1;
 export const MAX_RARITY = TIER_POINTS[TOP_TIER] * QUESTIONS_PER_DAY;
+export const MAX_TIME = TIME_ROUNDS.reduce((sum, round) => sum + round.max, 0);
+export const MAX_TOTAL = MAX_TIME + MAX_RARITY;
 
-export const MAX_TOTAL = MAX_SPEED + MAX_RARITY + MAX_DOTS;
-
-export const POINTS_PER_SECOND = 5; // how fast the speed score drops
 export const HINT_PENALTY = 15; // seconds, for one revealed crossword letter
-// Seconds added for skipping each round, in round order. The long rounds cost more to
-// skip, or skipping would beat solving them.
-export const SKIP_PENALTIES = [90, 30, 30, 30, 180, 30];
 
-export const speedScore = (seconds) =>
-  Math.max(0, Math.round(MAX_SPEED - seconds * POINTS_PER_SECOND));
+// Every dot you are off by costs a second.
+const MOST_DOT_SECONDS = 60;
+export const dotsPenalty = (guess, actual) => Math.min(MOST_DOT_SECONDS, Math.abs(guess - actual));
 
-export const dotsScore = (guess, actual) =>
-  Math.round(MAX_DOTS * Math.max(0, 1 - (2 * Math.abs(guess - actual)) / actual));
+// Points for taking this many seconds over a round, penalties included
+export function timePoints(round, seconds) {
+  const { max, target, half } = TIME_ROUNDS[round];
+  const wasted = Math.max(0, seconds - target);
+  return Math.round(max * 0.5 ** (wasted / half));
+}
 
 // 83.46 -> "1:23.4"
 export function formatTime(seconds) {

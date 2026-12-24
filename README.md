@@ -18,7 +18,7 @@ Then open the address it prints.
 | --- | --- |
 | `npm run build` | A normal site in `dist/`, ready to host |
 | `npm run schedule` | A check of the puzzle data, and the upcoming calendar |
-| `npm run check` | The same, plus checks of the matching sets and crosswords |
+| `npm run check` | The same, plus checks of the matching sets, crosswords and mistypings |
 | `npm run build:single` | One self-contained HTML file in `dist-single/` |
 
 ## Where things are
@@ -28,7 +28,10 @@ Then open the address it prints.
 | `src/data/questions.js` | The question queue, accepted answers and aliases |
 | `src/data/batches/` | Later question batches, used by `questions.js` |
 | `src/data/drafts/` | Question batches waiting for approval, never used by the game |
-| `src/lib/answers.js` | How a typed answer is matched |
+| `src/data/typos.js` | Four common mistypings for each answer |
+| `src/lib/closest.js` | Finds the answer closest to a misspelling |
+| `src/data/moreWords.js` | Real words that are never treated as misspellings |
+| `src/lib/answers.js` | How a typed answer is matched, and what a mistyping was meant to be |
 | `src/data/groups.js` | The matching sets: live ones, then drafts |
 | `src/data/crosswords.js` | The crosswords: live ones, then drafts |
 | `src/lib/crossword.js` | Crossword directions and numbering |
@@ -62,16 +65,23 @@ from the date.
 Give a question `on: "2026-12-24"` to save it for that day. When the queue runs out it starts again.
 
 `npm run schedule` checks the answer lists and prints the next 14 days. `npm run schedule 60`
-prints 60. `npm run check` also checks every matching set and crossword.
+prints 60. `npm run check` also checks every matching set, crossword and mistyping.
+
+When a player misspells an answer, the game puts the right one in the box and asks "Did you mean to say:".
+Submitting again accepts it. It looks for hand-written mistypings first (`src/data/typos.js`, for the first
+week's answers), then finds the closest answer by itself (`src/lib/closest.js`), for every question. Real words are left
+alone, so a wrong guess doesn't get "corrected" to a right one. If that ever happens, add the word to
+`src/data/moreWords.js`.
 
 To change a puzzle, edit the files in `src/data/`. To rebalance the score, edit `src/lib/scoring.js`.
-A few numbers are also written out in on-screen text in `Intro.jsx`, `App.jsx` and `Results.jsx`.
+
 
 Each question has four tiers: common, rare, very rare and universal, with exactly one universal answer. An answer adds
 1, 2, 3 or 6 stages to the jetpack, up to 18. The stage sets how high the final jump flies. It doesn't change the score.
 
-The speed score loses 5 points a second. Skipping adds more seconds for the longer rounds, so it
-never beats solving them.
+The score is out of 1000: 550 for time and 450 for rarity. Each round has a target time, and its
+time points halve every so many seconds after that. Hints and wrong dots add seconds. A skipped round earns
+nothing. After each round the planet turns by exactly what the round earned, so 1000 points is 360 degrees.
 
 The clock stops for the drop, the jetpack upgrades and the turns between rounds.
 People who ask their device for reduced motion get the same views without the movement.

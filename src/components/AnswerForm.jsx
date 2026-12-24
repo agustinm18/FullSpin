@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function AnswerForm({ type, label, onSubmit }) {
+// onSubmit gets the typed text. If it returns some text, that replaces what's in the box.
+export default function AnswerForm({ type, label, onSubmit, onEdit, button = "Enter" }) {
   const [value, setValue] = useState("");
   const inputRef = useRef(null);
 
@@ -8,7 +9,8 @@ export default function AnswerForm({ type, label, onSubmit }) {
 
   const submit = (e) => {
     e.preventDefault();
-    onSubmit(value.trim().toLowerCase());
+    const corrected = onSubmit(value.trim().toLowerCase());
+    if (corrected) setValue(corrected);
   };
 
   return (
@@ -21,12 +23,15 @@ export default function AnswerForm({ type, label, onSubmit }) {
           autoComplete="off"
           aria-label={label}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            onEdit?.();
+          }}
           // Holding Enter must not submit the next round's empty box.
           onKeyDown={(e) => e.key === "Enter" && e.repeat && e.preventDefault()}
         />
       </span>
-      <button type="submit">Enter</button>
+      <button type="submit">{button}</button>
     </form>
   );
 }

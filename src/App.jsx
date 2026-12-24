@@ -4,6 +4,7 @@ import { puzzleFor, todayKey } from "./lib/daily.js";
 import Scene from "./components/Scene.jsx";
 import Intro from "./components/Intro.jsx";
 import Upgrade from "./components/Upgrade.jsx";
+import Distance from "./components/Distance.jsx";
 import Countdown from "./components/Countdown.jsx";
 import Hud from "./components/Hud.jsx";
 import Results from "./components/Results.jsx";
@@ -12,7 +13,6 @@ import Question from "./rounds/Question.jsx";
 import Dots from "./rounds/Dots.jsx";
 import Crossword from "./rounds/Crossword.jsx";
 import { ROUND_NAMES, gameReducer, initialGame } from "./lib/game.js";
-import { SKIP_PENALTIES } from "./lib/scoring.js";
 import { phaseMs } from "./scene/timing.js";
 
 // The six rounds, in order. Each one calls send({ type, ... }) to report back.
@@ -28,7 +28,7 @@ const ROUNDS = [
 export default function App() {
   const [game, dispatch] = useReducer(gameReducer, initialGame);
   const today = useToday();
-  const { phase, round, run, message, upgrade } = game;
+  const { phase, round, run, message, upgrade, leg } = game;
 
   const send = (action) => dispatch({ round, now: performance.now(), ...action });
   const start = () => {
@@ -41,9 +41,9 @@ export default function App() {
   useEffect(() => {
     if (!["drop", "upgrade", "travel", "launch"].includes(phase)) return;
     const settle = () => dispatch({ type: "settled", from: phase, now: performance.now() });
-    const id = setTimeout(settle, phaseMs(phase, upgrade));
+    const id = setTimeout(settle, phaseMs(phase, game));
     return () => clearTimeout(id);
-  }, [phase, round, run, upgrade]);
+  }, [phase, round, run, upgrade, leg]);
 
   useEffect(() => {
     if (phase === "done") scrollTo(0, 0);
@@ -77,7 +77,7 @@ export default function App() {
                   onClick={() => send({ type: "skip" })}
                   onKeyDown={(e) => e.repeat && e.preventDefault()}
                 >
-                  Skip (+{SKIP_PENALTIES[round]} s)
+                  Skip (0 points)
                 </button>
               </footer>
             </section>
@@ -86,6 +86,7 @@ export default function App() {
           {(phase === "drop" || phase === "travel") && (
             <div className={phase === "drop" ? "between landing" : "between"} role="status">
               {message && <p>{message}</p>}
+              {phase === "travel" && <Distance leg={leg} />}
               <p className="next">
                 {phase === "drop" ? "First" : "Next"}: {ROUND_NAMES[round]}
               </p>

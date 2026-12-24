@@ -3,7 +3,7 @@ import NextPuzzle from "./NextPuzzle.jsx";
 import RoundIcon from "./RoundIcon.jsx";
 import { dayNumber, longDate } from "../lib/daily.js";
 import { loadBest } from "../lib/bestScore.js";
-import { MAX_TOTAL } from "../lib/scoring.js";
+import { MAX_RARITY, MAX_TIME, MAX_TOTAL } from "../lib/scoring.js";
 
 const PREVIEW = ["Groups", "Question", "Dots", "Question", "Crossword", "Question"];
 
@@ -39,15 +39,18 @@ export default function Intro({ today, onStart }) {
             <ol>
               <li>Sort 12 words into four groups of three. Wrong guesses are free.</li>
               <li>Answer a question. Rarer answers score more and add more stages to your jetpack.</li>
-              <li>Dots flash for 2 seconds. Guess how many.</li>
+              <li>Dots flash for 2 seconds. Guess how many. Each dot you’re off by adds a second.</li>
               <li>Answer one more question.</li>
               <li>Solve a galaxy crossword, with diagonals. A revealed letter adds 15 seconds.</li>
               <li>Answer the last question, then make your final rocket jump.</li>
             </ol>
             <p>
-              A perfect score is one full spin. You start with 2000 speed points and lose 5 every second. The clock stops for jetpack
-              upgrades and while you travel between rounds. Skipping adds 30 seconds, or more for
-              Groups and the crossword.
+              The better you do in a round, the further you travel after it. The score is out of {MAX_TOTAL}: up
+              to {MAX_TIME} for time and {MAX_RARITY} for rarity. A perfect score is one full spin.
+            </p>
+            <p>
+              Each round has a target time, and its time points drain away once you pass it. The clock stops
+              while you travel. Skipping a round earns nothing.
             </p>
           </details>
           <div className="today">

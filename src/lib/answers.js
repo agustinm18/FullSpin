@@ -1,15 +1,7 @@
-// Strips what shouldn't matter: capitals, accents, punctuation, spacing and a leading "the", "a" or "an".
-// "The  Barnard’s Star." and "barnards star" both become "barnards star".
-export const plain = (text) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/['‘’.!?]/g, "")
-    .replace(/&/g, " and ")
-    .replace(/[-\s]+/g, " ")
-    .trim()
-    .replace(/^(the|a|an) /, "");
+import { TYPOS } from "../data/typos.js";
+import { closest } from "./closest.js";
+import { plain } from "./plain.js";
+import { isRealWord } from "./realWords.js";
 
 // Like plain(), but also drops an optional last word: "navy blue" and "navy" match.
 export const matcher = (optional) => (text) => {
@@ -29,4 +21,24 @@ export function findAnswer({ tiers, aliases = {}, optional }, typed) {
     if (value) return { value, tier };
   }
   return null;
+}
+
+const typosOf = new Map(Object.entries(TYPOS).map(([answer, list]) => [plain(answer), list.split(", ")]));
+
+// Every accepted spelling of a question's answers, as [spelling, answer] pairs
+function spellingsOf({ tiers, aliases = {}, optional }) {
+  const same = matcher(optional);
+  const answers = new Map(tiers.flat().map((answer) => [same(answer), answer]));
+  const others = Object.entries(aliases).map(([alias, answer]) => [same(alias), answers.get(same(answer))]);
+  return [...answers, ...others];
+}
+
+// For something findAnswer turned down: the answer the player probably meant, or null.
+// The hand-written mistypings go first, then the automatic matching.
+export function suggestAnswer(question, typed) {
+  const same = matcher(question.optional);
+  const want = same(typed);
+  if (!want) return null;
+  const isListed = (answer) => typosOf.get(plain(answer))?.some((typo) => same(typo) === want);
+  return question.tiers.flat().find(isListed) ?? closest(spellingsOf(question), want, isRealWord);
 }
