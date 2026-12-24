@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import useToday from "./lib/useToday.js";
 import { puzzleFor, todayKey } from "./lib/daily.js";
 import Scene from "./components/Scene.jsx";
@@ -96,6 +97,8 @@ export default function App() {
       )}
 
       {phase === "done" && <Results key={run} game={game} today={today} onAgain={start} />}
+      
+      <Analytics />
     </>
   );
 }
