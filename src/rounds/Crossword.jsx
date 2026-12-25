@@ -20,6 +20,7 @@ export default function Crossword({ puzzle, send }) {
   const [game, setGame] = useState(() => newGame(board));
   const [solved, setSolved] = useState(false);
   const latest = useRef(game); // fast typing must not read a stale game
+  const solvedAt = useRef(0);
   const counted = useRef(false); // whether the number of wrong squares has been told
   const tabFree = useRef(false); // after Escape, Tab moves through the page as usual
   const grid = useRef(null);
@@ -52,12 +53,16 @@ export default function Crossword({ puzzle, send }) {
     if (!isFilled(after, board.keys)) return;
     const wrong = countWrong(board, after);
     if (wrong) sayWrong(wrong, hinted);
-    else setSolved(true);
+    else {
+      solvedAt.current = performance.now();
+      setSolved(true);
+    }
   }
 
-  // Let the light cross the board, then finish.
+  // Let the light cross the board, then finish. The time banked is when the last letter went in.
   const finish = useRef(null);
-  finish.current = () => send({ type: "crosswordSolved", hints: latest.current.hints });
+  finish.current = () => 
+    send({ type: "crosswordSolved", hints: latest.current.hints, now: solvedAt.current });
   useEffect(() => {
     if (!solved) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

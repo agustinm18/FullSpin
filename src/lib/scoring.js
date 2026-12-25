@@ -4,16 +4,15 @@ export const QUESTIONS_PER_DAY = 3;
 // TIME_ROUNDS and TIER_POINTS, and keep the total at 1000.
 
 // Time points, one entry per round, in round order.
-// max: points for finishing with no time wasted.
-// target: seconds you can take before any time counts as wasted.
-// half: every time this many seconds are wasted, half of the points are lost.
+// max: points at zero seconds. They drain from the moment the round starts.
+// half: every time this many seconds pass, half of the points left are lost.
 export const TIME_ROUNDS = [
-  { max: 150, target: 15, half: 60 }, // Groups
-  { max: 40, target: 5, half: 20 }, // Question 1
-  { max: 60, target: 6, half: 20 }, // Dots
-  { max: 40, target: 5, half: 20 }, // Question 2
-  { max: 220, target: 40, half: 100 }, // Crossword
-  { max: 40, target: 5, half: 20 }, // Last question
+  { max: 150, half: 75 }, // Groups
+  { max: 40, half: 30 }, // Question 1
+  { max: 60, half: 40 }, // Dots
+  { max: 40, half: 30 }, // Question 2
+  { max: 220, half: 125 }, // Crossword
+  { max: 40, half: 30 }, // Last question
 ];
 
 // Rarity points, one per tier
@@ -37,9 +36,8 @@ export const dotsPenalty = (guess, actual) => Math.min(MOST_DOT_SECONDS, Math.ab
 
 // Points for taking this many seconds over a round, penalties included
 export function timePoints(round, seconds) {
-  const { max, target, half } = TIME_ROUNDS[round];
-  const wasted = Math.max(0, seconds - target);
-  return Math.round(max * 0.5 ** (wasted / half));
+  const { max, half } = TIME_ROUNDS[round];
+  return Math.round(max * 0.5 ** (seconds / half));
 }
 
 // 83.46 -> "1:23.4"

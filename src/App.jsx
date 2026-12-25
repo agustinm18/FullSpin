@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import useToday from "./lib/useToday.js";
 import { puzzleFor, todayKey } from "./lib/daily.js";
 import Scene from "./components/Scene.jsx";
@@ -6,6 +7,7 @@ import Intro from "./components/Intro.jsx";
 import Upgrade from "./components/Upgrade.jsx";
 import Distance from "./components/Distance.jsx";
 import Countdown from "./components/Countdown.jsx";
+import HowTo from "./components/HowTo.jsx";
 import Hud from "./components/Hud.jsx";
 import Results from "./components/Results.jsx";
 import Groups from "./rounds/Groups.jsx";
@@ -30,11 +32,14 @@ export default function App() {
   const today = useToday();
   const { phase, round, run, message, upgrade, leg } = game;
 
-  const send = (action) => dispatch({ round, now: performance.now(), ...action });
-  const start = () => {
+  const send = (action) => {
+    const at = performance.now();
+    dispatch({ round, at, now: at, ...action });
+  };
+  const start = (speedRun) => {
     scrollTo(0, 0);
     // A race keeps the puzzles it started with, even if it runs past midnight.
-    dispatch({ type: "start", puzzle: puzzleFor(todayKey()) });
+    dispatch({ type: "start", puzzle: puzzleFor(todayKey()), speedRun });
   };
 
   // The clock waits while any of these animations plays.
@@ -48,6 +53,11 @@ export default function App() {
   useEffect(() => {
     if (phase === "done") scrollTo(0, 0);
   }, [phase]);
+
+  // On a phone the how-to-play page, or the last round of a speed run, can leave the page scrolled down.
+  useEffect(() => {
+    if (phase === "play") scrollTo(0, 0);
+  }, [phase, round]);
 
   const racing = phase !== "intro" && phase !== "done";
 
@@ -64,6 +74,10 @@ export default function App() {
 
           {phase === "upgrade" && <Upgrade key={round} game={game} />}
           {phase === "launch" && <Countdown jetpack={game.jetpack} />}
+
+          {phase === "ready" && (
+            <HowTo key={round} round={round} onReady={() => dispatch({ type: "ready", now: performance.now() })} />
+          )}
 
           {phase === "play" && (
             <section className="panel" key={`${run}-${round}`}>
@@ -96,6 +110,8 @@ export default function App() {
       )}
 
       {phase === "done" && <Results key={run} game={game} today={today} onAgain={start} />}
+      
+      <Analytics />
     </>
   );
 }

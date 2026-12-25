@@ -1,10 +1,10 @@
 import { useState } from "react";
 import AnswerForm from "../components/AnswerForm.jsx";
+import Worth from "../components/Worth.jsx";
 import RoundIcon from "../components/RoundIcon.jsx";
 import titleCase from "../components/titleCase.js";
-import { TIER_COLORS } from "../data/colors.js";
 import { findAnswer, suggestAnswer } from "../lib/answers.js";
-import { QUESTIONS_PER_DAY, TIER_NAMES, TIER_POINTS } from "../lib/scoring.js";
+import { QUESTIONS_PER_DAY } from "../lib/scoring.js";
 
 const QUESTION_ROUND = 1; // any question round has the same picture
 const FITS = 20; // letters that fit in the answer box on a phone
@@ -49,13 +49,7 @@ export default function Question({ index, question, send }) {
         onEdit={() => setMeant(null)}
         button={meant ? "Yes" : "Enter"}
       />
-      <ul className="worth" aria-label="Points for each kind of answer">
-        {TIER_NAMES.map((name, tier) => (
-          <li key={name} style={{ "--c": TIER_COLORS[tier] }}>
-            {name} <b>{TIER_POINTS[tier]}</b>
-          </li>
-        ))}
-      </ul>
+      <Worth />
     </>
   );
 }

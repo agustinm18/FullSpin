@@ -3,10 +3,11 @@ import LapCount from "./LapCount.jsx";
 import ScoreCard from "./ScoreCard.jsx";
 import NextPuzzle from "./NextPuzzle.jsx";
 import Review from "./Review.jsx";
+import StartButtons from "./StartButtons.jsx";
 import RoundIcon from "./RoundIcon.jsx";
 import { SCORE_COLORS, TIER_COLORS } from "../data/colors.js";
 import { ROUND_NAMES, finalScores } from "../lib/game.js";
-import { loadBest, saveBest } from "../lib/bestScore.js";
+import { loadBest, loadSpeedRun, saveBest, saveSpeedRun } from "../lib/bestScore.js";
 import {
   FULL_SPIN,
   TIER_NAMES,
@@ -20,13 +21,16 @@ import {
 } from "../lib/scoring.js";
 
 // "Dots: 50, actual 55" is shown as a name and an outcome.
-function RoundLine({ round, line, earned }) {
+function RoundLine({ round, line, earned, seconds }) {
   const outcome = line.slice(line.indexOf(": ") + 2);
   const tier = TIER_NAMES.indexOf(outcome);
   return (
     <li>
       <RoundIcon round={round} />
-      <span>{ROUND_NAMES[round]}</span>
+      <span>
+        {ROUND_NAMES[round]}
+        <span className="took">{formatTime(seconds)}</span>
+      </span>
       <span className="outcome" style={tier < 0 ? undefined : { color: TIER_COLORS[tier] }}>
         {outcome.charAt(0).toUpperCase() + outcome.slice(1)}
       </span>
@@ -50,6 +54,16 @@ export default function Results({ game, today, onAgain }) {
   const [best] = useState(() => Math.max(total, loadBest(puzzle.key)));
   useEffect(() => saveBest(puzzle.key, best), [puzzle, best]);
 
+  // Only a speed run with every round finished sets a time.
+  const [fastest] = useState(() => {
+    const before = loadSpeedRun(puzzle.key);
+    if (!game.speedRun || game.skips) return before;
+    return before ? Math.min(before, game.clock) : game.clock;
+  });
+  useEffect(() => {
+    if (fastest) saveSpeedRun(puzzle.key, fastest);
+  }, [puzzle, fastest]);
+
   // The flight plays first, then the final distance lands.
   const [landed, setLanded] = useState(false);
   const land = useCallback(() => setLanded(true), []);
@@ -57,7 +71,7 @@ export default function Results({ game, today, onAgain }) {
   const [copyNote, setCopyNote] = useState("");
   const copy = async () => {
     const summary =
-      `Fullspin #${puzzle.number}: ${total} / ${MAX_TOTAL} in ${time}\n` +
+      `Fullspin #${puzzle.number}${game.speedRun ? " speed run" : ""}: ${total} / ${MAX_TOTAL} in ${time}\n` +
       `${degrees}° ${ride} (${percent}% of a full spin)\n` +
       `Time ${timeScore}, rarity ${rarity}`;
     try {
@@ -72,7 +86,7 @@ export default function Results({ game, today, onAgain }) {
     <main className="results">
       <section className="lap">
         <h2>
-          Finish line <span>Fullspin #{puzzle.number}</span>
+          {game.speedRun ? "Speed run" : "Finish line"} <span>Fullspin #{puzzle.number}</span>
         </h2>
         <p className={landed ? "degrees landed" : "degrees"}>
           <LapCount degrees={degrees} jetpack={game.jetpack} onLanded={land} />
@@ -99,11 +113,21 @@ export default function Results({ game, today, onAgain }) {
               <dt>Time</dt>
               <dd>{time}</dd>
             </div>
-            <div>
-              <dt>Your best today</dt>
-              <dd>{best}</dd>
-            </div>
+            {game.speedRun ? (
+              <div>
+                <dt>Best speed run today</dt>
+                <dd>{fastest ? formatTime(fastest) : "None yet"}</dd>
+              </div>
+            ) : (
+              <div>
+                <dt>Your best today</dt>
+                <dd>{best}</dd>
+              </div>
+            )}
           </dl>
+          {game.speedRun && game.skips > 0 && (
+            <p className="skipped">Finish every round without skipping to set a speed run time.</p>
+          )}
           <div className="actions">
             <button className="quiet" onClick={copy}>
               Copy result
@@ -117,7 +141,7 @@ export default function Results({ game, today, onAgain }) {
         <section>
           <h3>Where the distance came from</h3>
           <ScoreCard name="Time" value={timeScore} max={MAX_TIME} degrees={timeTo} color={SCORE_COLORS.time}>
-            Every round has a target time. Points drain away once you pass it.
+            Points drain with every second on the clock.
           </ScoreCard>
           <ScoreCard name="Rarity" value={rarity} max={MAX_RARITY} degrees={degrees - timeTo} color={SCORE_COLORS.rarity}>
             Up to {TIER_POINTS[TOP_TIER]} for each question.
@@ -128,7 +152,7 @@ export default function Results({ game, today, onAgain }) {
           <h3>Your rounds</h3>
           <ol className="log">
             {game.log.map((line, i) => (
-              <RoundLine key={i} round={i} line={line} earned={game.earned[i]} />
+              <RoundLine key={i} round={i} line={line} earned={game.earned[i]} seconds={game.times[i]} />
             ))}
           </ol>
         </section>
@@ -138,9 +162,7 @@ export default function Results({ game, today, onAgain }) {
           <Review questions={puzzle.questions} answers={game.answers} />
         </section>
 
-        <button className="start" onClick={onAgain}>
-          {today === puzzle.key ? "Race again" : "Race the new puzzles"}
-        </button>
+        <StartButtons label={today === puzzle.key ? "Race again" : "Race the new puzzles"} onStart={onAgain} />
         <NextPuzzle />
       </div>
     </main>

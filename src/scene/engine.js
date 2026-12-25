@@ -89,6 +89,7 @@ export function createScene(skyCanvas, actorCanvas) {
   let width = 0, height = 0, size = 3, W = 0, H = 0; // css px, css px per scene px, scene px
   let coarser = 0;
   let phase = "intro";
+  let round = 0;
   let phaseAt = performance.now();
   let from = null; // camera when the phase began
   let cam = null; // { x, top, r } in css px
@@ -153,9 +154,12 @@ export function createScene(skyCanvas, actorCanvas) {
     return { x: width / 2, top, r: Math.max(width * 0.82, height * 0.78) };
   }
 
-  function setPhase(next, { round = 0, travelled = 0, segments = [], jetpack = 0, upgrade: latest, leg: earned } = {}) {
-    if (next === phase) return;
+  function setPhase(next, { round: nextRound = 0, travelled = 0, segments = [], jetpack = 0, upgrade: latest, leg: earned } = {}) {
+    // A speed run goes from round to round without leaving "play". The planet turns behind it.
+    const rolling = next === "play" && phase === "play" && nextRound !== round;
+    if (next === phase && !rolling) return;
     phase = next;
+    round = nextRound;
     phaseAt = performance.now();
     from = cam;
     runnerFrom = runner;
@@ -167,7 +171,7 @@ export function createScene(skyCanvas, actorCanvas) {
     turnTo = turn;
     sun %= 360;
     sunFrom = sun;
-    if (next === "drop" || next === "travel") sunTo = ROUND_SUN[round];
+    if (next === "drop" || next === "travel" || rolling) sunTo = ROUND_SUN[round];
     if (next === "launch") sunTo = NEXT_SUNRISE;
     if (next === "drop") {
       launchTurn = turn;
@@ -175,7 +179,7 @@ export function createScene(skyCanvas, actorCanvas) {
       landed = false;
       arcs = [];
     }
-    if (next === "travel") turnTo = launchTurn + travelled * RAD;
+    if (next === "travel" || rolling) turnTo = launchTurn + travelled * RAD;
     if (next === "launch") {
       // The lap is measured from a fresh flag, planted where the final jump starts.
       lapTurn = turn;
@@ -191,6 +195,9 @@ export function createScene(skyCanvas, actorCanvas) {
     }
     lastDraw = 0;
   }
+
+  // Whether the planet is turning to the next round
+  const moving = (ms) => phase === "travel" || (phase === "play" && turnTo !== turnFrom && ms < travelMs(leg));
 
   function touchDown() {
     landed = true;
@@ -241,12 +248,12 @@ export function createScene(skyCanvas, actorCanvas) {
     const sunK = {
       drop: ms / (DROP_MS * LAND_AT),
       travel: ms / travelMs(leg),
+      play: ms / travelMs(leg),
       launch: (ms - COUNT_MS) / (LAUNCH_MS - COUNT_MS),
     }[phase];
     sun = mix(sunFrom, sunTo, easeInOut(clamp01(sunK ?? 1)));
     if (phase === "intro") turn += dt * 0.022;
-    if (phase === "travel") turn = mix(turnFrom, turnTo, easeInOut(clamp01(ms / travelMs(leg))));
-    if (phase === "play" && turnTo) turn = turnTo;
+    if (phase === "travel" || phase === "play") turn = mix(turnFrom, turnTo, easeInOut(clamp01(ms / travelMs(leg))));
     if (phase === "launch") {
       const k = clamp01((ms - COUNT_MS) / (LAUNCH_MS - COUNT_MS));
       turn = lapTurn + lapDeg * RAD * launchShare(level) * k ** 1.8;
@@ -495,7 +502,7 @@ export function createScene(skyCanvas, actorCanvas) {
       } else if (ms < DROP_MS * 0.93) pose = "crouch";
     }
 
-    if (phase === "travel" && !still) {
+    if (moving(ms) && !still) {
       wind = 1;
       pose = `run${Math.floor(time * 13) % 4}`;
       if (level) {
@@ -571,7 +578,7 @@ export function createScene(skyCanvas, actorCanvas) {
 
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    const busy = phase === "drop" || ["upgrade", "travel", "launch"].includes(phase) || (phase === "done" && now - phaseAt < 7500);
+    const busy = ["drop", "upgrade", "launch"].includes(phase) || moving(now - phaseAt) || (phase === "done" && now - phaseAt < 7500);
     if (!busy && now - lastDraw < 30) return;
     const gap = now - lastTick;
     lastTick = now;

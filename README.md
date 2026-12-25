@@ -79,9 +79,15 @@ To change a puzzle, edit the files in `src/data/`. To rebalance the score, edit 
 Each question has four tiers: common, rare, very rare and universal, with exactly one universal answer. An answer adds
 1, 2, 3 or 6 stages to the jetpack, up to 18. The stage sets how high the final jump flies. It doesn't change the score.
 
-The score is out of 1000: 550 for time and 450 for rarity. Each round has a target time, and its
-time points halve every so many seconds after that. Hints and wrong dots add seconds. A skipped round earns
+The score is out of 1000: 550 for time and 450 for rarity. There are no target times: a round's
+time points drain from its first second, and halve every so many seconds. Hints and wrong dots add seconds. A skipped round earns
 nothing. After each round the planet turns by exactly what the round earned, so 1000 points is 360 degrees.
 
-The clock stops for the drop, the jetpack upgrades and the turns between rounds.
+The clock stops for the drop, the jetpack upgrades and the turns between rounds. Before each round a how-to-play
+page explains it, and the clock stays stopped until the player presses "I'm ready". The text is in
+`src/components/HowTo.jsx`.
+
+A speed run has the same rounds and scoring with no pages or pauses: each round leads straight into the next,
+and the clock runs from the first round to the last answer. Its best time is kept per day, for runs with no skipped rounds.
+
 People who ask their device for reduced motion get the same views without the movement.

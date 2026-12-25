@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ROUND_COUNT, ROUND_NAMES, elapsed, pointsSoFar, roundSeconds } from "../lib/game.js";
-import { formatTime, timePoints } from "../lib/scoring.js";
+import { formatTime } from "../lib/scoring.js";
 import { stageColor } from "../scene/astronaut.js";
 
 // Holds its own 100 ms ticker, so the rounds don't re-render with the clock.
@@ -22,7 +22,7 @@ export default function Hud({ game }) {
   return (
     <div className={game.phase === "launch" ? "hud leaving" : "hud"}>
       <div>
-        <span className="label">{running ? "Time" : "Paused"}</span>
+        <span className="label">{!running ? "Paused" : game.speedRun ? "Speed run" : "Time"}</span>
         <span className="clock">{formatTime(time)}</span>
       </div>
       <div className="where">
@@ -30,9 +30,9 @@ export default function Hud({ game }) {
         <span className="round-name">{finished ? "Final jump" : ROUND_NAMES[round]}</span>
       </div>
       <div>
-        {/* While a round is on, the time points still to be won. In between, the score. */}
-        <span className="label">{running ? "Time points" : "Score"}</span>
-        <span className="clock">{running ? timePoints(round, roundSeconds(game, now)) : pointsSoFar(game)}</span>
+        {/* While a round is on, the seconds spent on it so far. In between, the score. */}
+        <span className="label">{running ? "This round" : "Score"}</span>
+        <span className="clock">{running ? formatTime(roundSeconds(game, now)) : pointsSoFar(game)}</span>
       </div>
       <div className="progress">
         <ol className="stops" aria-hidden="true">
