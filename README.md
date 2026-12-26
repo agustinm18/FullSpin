@@ -85,7 +85,7 @@ nothing. After each round the planet turns by exactly what the round earned, so 
 
 The clock stops for the drop, the jetpack upgrades and the turns between rounds. Before each round a how-to-play
 page explains it, and the clock stays stopped until the player presses "I'm ready". The text is in
-`src/components/HowTo.jsx`.
+`src/components/HowTo.jsx`. The finished matching board also stays up, with the clock stopped, until the player presses "Continue".
 
 A speed run has the same rounds and scoring with no pages or pauses: each round leads straight into the next,
 and the clock runs from the first round to the last answer. Its best time is kept per day, for runs with no skipped rounds.

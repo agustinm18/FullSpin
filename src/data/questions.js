@@ -322,10 +322,19 @@ const FIRST_BATCHES = [
         "violin", "berlin", "akin", "din", "yin", "chagrin", "mandolin", "herein", "therein", "wherein", "tailspin",
         "topspin", "backspin", "mannequin", "harlequin", "finn", "lynn", "quinn", "flynn", "drive-in", "check-in",
         "break-in", "built-in", "plug-in", "unpin", "min", "lin", "jin",
+        // Same sound, other spellings
+        "adrenaline", "epinephrine", "norepinephrine", "medicine", "engine", "imagine", "examine", "determine",
+        "predetermine", "discipline", "doctrine", "feminine", "masculine", "genuine", "heroine", "famine", "urine",
+        "jasmine", "ermine", "intestine", "clandestine", "crystalline", "saccharine", "glycerine", "margarine",
+        "sanguine", "peregrine", "catherine", "brooklyn", "evelyn", "marilyn", "jocelyn", "carolyn", "kathryn",
+        "robyn", "gwendolyn", "brynn", "gwyn", "corinne",
       ],
       ["djinn"], // a genie
     ],
-    aliases: { jinn: "djinn", djin: "djinn", lyn: "lynn", "log-in": "check-in" },
+    aliases: {
+      jinn: "djinn", djin: "djinn", lyn: "lynn", "log-in": "check-in", katherine: "catherine", kathrine: "catherine",
+      bryn: "brynn", gwynn: "gwyn", intestines: "intestine",
+    },
   },
   {
     text: "Name a musical instrument.",

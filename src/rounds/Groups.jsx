@@ -3,7 +3,7 @@ import "./groups.css";
 
 const SIZE = 3; // words in a group, and tiles in a row
 const MISS_MS = 450; // how long a wrong trio stays red
-const FINISH_MS = 900; // a moment to see the finished board
+const FINISH_MS = 900; // a moment to see the finished board in a speed run
 
 const PROGRESS = ["", "One down, three to go.", "Two down, two to go."];
 const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -SIZE, ArrowDown: SIZE };
@@ -31,8 +31,8 @@ function sky() {
 
 const trioKey = (trio) => [...trio].sort().join("|");
 
-// Props: groups [{ title, words: [3] }] x4, words (all 12, shuffled), send.
-export default function Groups({ groups, words, send }) {
+// Props: groups [{ title, words: [3] }] x4, words (all 12, shuffled), speedRun, send.
+export default function Groups({ groups, words, speedRun, send }) {
   const [picked, setPicked] = useState([]);
   const [solved, setSolved] = useState([]); // group numbers, in the order they were found
   const [missed, setMissed] = useState([]); // the wrong trio, while it shakes
@@ -52,10 +52,13 @@ export default function Groups({ groups, words, send }) {
     return () => clearTimeout(id);
   }, [missed]);
 
-  // The time banked is when the last group was found, so this pause costs nothing.
+  // The time banked is when the last group was found, so reading the board costs nothing.
+  const finish = () => send({ type: "groupsSolved", now: finishedAt.current });
+
+  // A speed run moves on by itself. Otherwise the player presses Continue.
   useEffect(() => {
-    if (!done) return;
-    const id = setTimeout(() => send({ type: "groupsSolved", now: finishedAt.current }), FINISH_MS);
+    if (!done || !speedRun) return;
+    const id = setTimeout(finish, FINISH_MS);
     return () => clearTimeout(id);
   }, [done]);
 
@@ -80,7 +83,11 @@ export default function Groups({ groups, words, send }) {
         // Three found: the last three words can only go together.
         finishedAt.current = performance.now();
         setSolved([...found, groups.findIndex((_, i) => !found.includes(i))]);
-        send({ type: "say", message: "All four groups found." });
+        if (speedRun) send({ type: "say", message: "All four groups found." });
+        else {
+          const message = "All four groups found. The clock is paused.";
+          send({ type: "stopClock", now: finishedAt.current, message });
+        }
       }
       return;
     }
@@ -152,6 +159,18 @@ export default function Groups({ groups, words, send }) {
             </button>
           ))}
         </div>
+      )}
+
+      {done && !speedRun && (
+        <button
+          className="start"
+          autoFocus
+          onClick={finish}
+          // Holding Enter from the last tile must not skip the finished board.
+          onKeyDown={(e) => e.repeat && e.preventDefault()}
+        >
+          Continue
+        </button>
       )}
     </div>
   );

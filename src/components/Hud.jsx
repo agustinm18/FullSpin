@@ -5,7 +5,8 @@ import { stageColor } from "../scene/astronaut.js";
 
 // Holds its own 100 ms ticker, so the rounds don't re-render with the clock.
 export default function Hud({ game }) {
-  const running = game.phase === "play";
+  const playing = game.phase === "play";
+  const running = playing && game.stoppedAt === null;
   const [now, setNow] = useState(0);
 
   useEffect(() => {
@@ -31,8 +32,8 @@ export default function Hud({ game }) {
       </div>
       <div>
         {/* While a round is on, the seconds spent on it so far. In between, the score. */}
-        <span className="label">{running ? "This round" : "Score"}</span>
-        <span className="clock">{running ? formatTime(roundSeconds(game, now)) : pointsSoFar(game)}</span>
+        <span className="label">{playing ? "This round" : "Score"}</span>
+        <span className="clock">{playing ? formatTime(roundSeconds(game, now)) : pointsSoFar(game)}</span>
       </div>
       <div className="progress">
         <ol className="stops" aria-hidden="true">

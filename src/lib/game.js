@@ -35,6 +35,7 @@ export const initialGame = {
   clock: 0, // seconds banked so far, penalties included
   roundStart: 0, // what the clock said when this round began
   resumedAt: 0, // performance.now() when the clock last started running
+  stoppedAt: null, // performance.now() when a finished round stopped the clock, waiting for Continue
   travelled: 0, // degrees turned so far, for the scene only
   leg: { points: 0, degrees: 0 }, // what the latest round earned, and how far that goes
   earned: [], // one { time, rarity } per finished round, in points
@@ -48,7 +49,7 @@ export const initialGame = {
 };
 
 export const elapsed = (game, now) =>
-  game.clock + (game.phase === "play" ? Math.max(0, now - game.resumedAt) / 1000 : 0);
+  game.clock + (game.phase === "play" ? Math.max(0, (game.stoppedAt ?? now) - game.resumedAt) / 1000 : 0);
 
 // Two quick taps on Skip must not skip the next round of a speed run as well.
 const SKIP_GUARD_MS = 700;
@@ -79,6 +80,7 @@ function advance(game, { now, at }, message, line, { penalty = 0, rarity = 0, sk
     ...game,
     phase: nonstop ? "play" : game.speedRun ? "launch" : (phase ?? afterRound(round)),
     resumedAt: at,
+    stoppedAt: null,
     round,
     clock,
     roundStart: clock,
@@ -122,6 +124,10 @@ export function gameReducer(game, action) {
     // close: two of the three words belonged together
     case "wrongGroup":
       return { ...game, message: action.close ? "So close, one word is off." : "Not a group." };
+
+    // The board is finished, but the player is still reading it.
+    case "stopClock":
+      return { ...game, stoppedAt: action.now, message: action.message };
 
     case "groupsSolved":
       return advance(game, action, "All four groups found.", "Groups: solved");

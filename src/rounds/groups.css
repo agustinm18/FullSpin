@@ -126,6 +126,11 @@
   }
 }
 
+.groups .start {
+  width: 100%;
+  margin-top: 1rem;
+}
+
 /* The round is over, so Skip must not be pressed by mistake */
 .panel:has(.groups.done) footer button {
   visibility: hidden;

@@ -19,7 +19,7 @@ import { phaseMs } from "./scene/timing.js";
 
 // The six rounds, in order. Each one calls send({ type, ... }) to report back.
 const ROUNDS = [
-  (send, day) => <Groups groups={day.groups} words={day.words} send={send} />,
+  (send, day, speedRun) => <Groups groups={day.groups} words={day.words} speedRun={speedRun} send={send} />,
   (send, day) => <Question index={0} question={day.questions[0]} send={send} />,
   (send, day) => <Dots dots={day.dots} send={send} />,
   (send, day) => <Question index={1} question={day.questions[1]} send={send} />,
@@ -81,7 +81,7 @@ export default function App() {
 
           {phase === "play" && (
             <section className="panel" key={`${run}-${round}`}>
-              {ROUNDS[round](send, game.puzzle)}
+              {ROUNDS[round](send, game.puzzle, game.speedRun)}
               <footer>
                 <p className="msg" role="status">
                   {message}
